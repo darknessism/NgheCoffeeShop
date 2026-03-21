@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cozy Cup Café ☕</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body { background:#2c1a0a; display:flex; justify-content:center; font-family:'Nunito',sans-serif; min-height:100vh; }
+ 
+/* ── WRAPPER ── */
+#W {
+  width:100%;
+  max-width:420px;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  background:#f5e6c8;
+  position:relative;
+}
+ 
+/* ── HUD ── */
+#HUD {
+  width:100%;
+  background:#3a1e08;
+  border-bottom:3px solid #8B4513;
+  padding:8px 10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+  flex-shrink:0;
+  z-index:10;
+}
+.hchip { display:flex; align-items:center; gap:3px; background:rgba(255,255,255,.12); border-radius:14px; padding:3px 8px; }
+.hval  { font-family:'Fredoka One',cursive; font-size:14px; color:#FFD700; }
+.hmid  { display:flex; flex-direction:column; align-items:center; gap:2px; }
+.htxt  { font-family:'Fredoka One',cursive; font-size:11px; color:#f5e6c8; white-space:nowrap; }
+#cybar { width:70px; height:5px; background:rgba(255,255,255,.2); border-radius:3px; overflow:hidden; }
+#cyfill{ height:100%; width:0; background:linear-gradient(90deg,#FFD700,#FF8C00); border-radius:3px; transition:width 1s linear; }
+.hrow  { display:flex; align-items:center; gap:4px; }
+#pbtn  { font-family:'Fredoka One',cursive; font-size:11px; padding:5px 9px; background:rgba(255,255,255,.12); color:#f5e6c8; border:1px solid rgba(255,255,255,.25); border-radius:14px; cursor:pointer; }
+ 
+/* ── SCREENS ──
+   Each screen is a normal block div. We show/hide with display.
+   No absolute positioning = no height collapse.
+*/
+.SCR { display:none; flex-direction:column; flex:1; }
+.SCR.ON { display:flex; }
+ 
+/* ── TITLE ── */
+#S-TITLE {
+  background:linear-gradient(160deg,#f5e6c8,#e8c88a 55%,#d4a060);
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:32px 24px;
+  gap:8px;
+  min-height:calc(100vh - 67px);
+}
+.t-em  { font-size:72px; }
+.t-h1  { font-family:'Fredoka One',cursive; font-size:clamp(28px,8vw,42px); color:#5c3010; }
+.t-sub { font-size:14px; color:#8B4513; margin:4px 0 24px; }
+.t-hint{ font-size:10px; color:rgba(92,48,16,.45); margin-top:14px; }
+.startbtn {
+  font-family:'Fredoka One',cursive; font-size:20px;
+  padding:14px 44px; background:#8B4513; color:#fffde7;
+  border:none; border-radius:40px; cursor:pointer;
+  box-shadow:0 5px 0 #5c3010;
+}
+.startbtn:active { transform:translateY(2px); box-shadow:0 2px 0 #5c3010; }
+ 
+/* ── COUNTER ── */
+#S-COUNTER {
+  position:relative;
+  overflow:hidden;
+  min-height:calc(100vh - 67px);
+  background:linear-gradient(180deg,#f0c87a 0%,#e8a84a 35%,#c46030 65%,#8B4513 100%);
+}
+/* scenery — absolute inside the counter which HAS a real height */
+.cwall  { position:absolute; top:0; left:0; right:0; height:42%; background:repeating-linear-gradient(45deg,#d4956a,#d4956a 14px,#c4854a 14px,#c4854a 28px); opacity:.35; pointer-events:none; }
+.cwin   { position:absolute; top:6%; left:50%; transform:translateX(-50%); width:22%; height:16%; background:linear-gradient(#87CEEB,#B8E8F0); border:5px solid #5c3010; border-radius:4px; pointer-events:none; }
+.cfloor { position:absolute; bottom:0; left:0; right:0; height:22%; background:repeating-linear-gradient(90deg,#8B5E3C,#8B5E3C 36px,#7A4F2F 36px,#7A4F2F 72px); pointer-events:none; }
+.cdesk  { position:absolute; bottom:16%; left:50%; transform:translateX(-50%); width:82%; height:9%; background:#6B3A1F; border-radius:6px 6px 0 0; border-top:6px solid #8B5E3C; pointer-events:none; }
+.dc { position:absolute; pointer-events:none; user-select:none; }
+.dc-la  { top:8%;  right:6%;  font-size:clamp(20px,5vw,28px); }
+.dc-lb  { top:8%;  left:6%;   font-size:clamp(20px,5vw,28px); }
+.dc-p1  { top:10%; left:26%;  font-size:16px; background:#5c3010; padding:3px 5px; border-radius:3px; border:2px solid #3a1e08; }
+.dc-p2  { top:10%; right:26%; font-size:16px; background:#5c3010; padding:3px 5px; border-radius:3px; border:2px solid #3a1e08; }
+.dc-co  { bottom:16%; right:1%; font-size:clamp(20px,6vw,30px); opacity:0.7; }
+.dc-ca  { bottom:25%; left:3%; font-size:clamp(18px,5vw,26px); }
+.dc-sf  { bottom:24%; left:13%; font-size:clamp(16px,4vw,22px); }
+#player { position:absolute; bottom:22%; left:8%; font-size:clamp(64px,18vw,88px); z-index:5; user-select:none; filter:drop-shadow(2px 4px 6px rgba(0,0,0,0.25)); }
+#cust   { position:absolute; bottom:20%; right:4%; font-size:clamp(72px,20vw,100px); z-index:5; transform:scaleX(-1); display:none; filter:drop-shadow(-2px 4px 6px rgba(0,0,0,0.25)); }
+#cust.IN{ animation:cIN .55s ease-out; }
+@keyframes cIN { from{right:-100px;opacity:0} to{right:4%;opacity:1} }
+#cname  { position:absolute; bottom:calc(20% - 22px); right:3%; font-family:'Fredoka One',cursive; font-size:11px; color:#FFD700; background:rgba(58,30,8,.9); padding:3px 10px; border-radius:14px; z-index:6; display:none; }
+ 
+/* bubble sits just above the customer's head, left-anchored to them */
+#bubble {
+  position:absolute;
+  bottom:calc(20% + clamp(72px,20vw,100px) + 24px);
+  right:2%;
+  background:rgba(255,255,255,.97); border:3px solid #8B4513;
+  border-radius:16px; padding:12px 14px; z-index:10;
+  min-width:58%; max-width:72%;
+  box-shadow:4px 4px 0 rgba(0,0,0,.18); display:none;
+}
+/* tail points DOWN toward customer */
+#bubble::after  { content:''; position:absolute; bottom:-18px; right:30px; border:10px solid transparent; border-top-color:#8B4513; }
+#bubble::before { content:''; position:absolute; bottom:-13px; right:31px; border:9px solid transparent; border-top-color:rgba(255,255,255,.97); z-index:1; }
+.btit { font-size:13px; color:#8B4513; font-weight:700; margin-bottom:7px; }
+.ords { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.ordi { display:flex; flex-direction:column; align-items:center; font-size:26px; }
+.ordi span { font-size:11px; color:#3a1e08; font-weight:700; text-align:center; margin-top:2px; }
+.ordp { font-size:16px; color:#8B4513; font-weight:700; }
+ 
+#wmsg { position:absolute; bottom:46%; left:50%; transform:translateX(-50%); font-family:'Fredoka One',cursive; font-size:clamp(12px,3.2vw,15px); color:rgba(92,48,16,.6); white-space:nowrap; z-index:4; animation:blink 2s ease-in-out infinite; }
+@keyframes blink { 0%,100%{opacity:.4} 50%{opacity:1} }
+ 
+#tbarw { position:absolute; bottom:calc(10% + 4px); left:50%; transform:translateX(-50%); width:60%; height:6px; background:rgba(0,0,0,.18); border-radius:3px; z-index:8; display:none; }
+#tbar  { height:100%; background:#4CAF50; border-radius:3px; transition:width .4s linear; }
+ 
+#cbtns { position:absolute; bottom:0; left:0; right:0; padding:10px 12px; display:flex; align-items:center; justify-content:center; gap:8px; background:rgba(58,30,8,.82); z-index:9; }
+ 
+/* ── KITCHEN ── */
+#S-KITCHEN {
+  background:linear-gradient(180deg,#e8c88a,#d4a060 50%,#a06030);
+  padding:10px;
+  gap:8px;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+ 
+#ticket { background:#fffde7; border:2px dashed #8B4513; border-radius:10px; padding:8px 12px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0; }
+.tktit { font-family:'Fredoka One',cursive; font-size:11px; color:#8B4513; white-space:nowrap; }
+.tkrow { display:flex; gap:7px; align-items:center; flex-wrap:wrap; }
+.tki   { display:flex; align-items:center; gap:3px; font-size:11px; color:#3a1e08; font-weight:700; }
+.tki span { font-size:16px; }
+ 
+#staw { display:grid; grid-template-columns:1fr 1fr; gap:8px; flex-shrink:0; }
+.sta  { background:rgba(255,255,255,.18); border:1.5px solid rgba(255,255,255,.36); border-radius:12px; padding:8px; }
+.stat { font-family:'Fredoka One',cursive; font-size:11px; color:#3a1e08; margin-bottom:5px; text-align:center; }
+.stas { font-family:'Fredoka One',cursive; font-size:10px; color:#3a1e08; margin:6px 0 3px; text-align:center; opacity:.8; }
+.ig  { display:grid; grid-template-columns:repeat(2,1fr); gap:4px; }
+.ig3 { grid-template-columns:repeat(3,1fr); }
+.ki  { background:rgba(255,255,255,.72); border:2px solid transparent; border-radius:8px; padding:5px 3px; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:2px; min-height:52px; justify-content:center; transition:transform .1s; }
+.ki:active { transform:scale(.91); }
+.ki.sel { background:rgba(100,200,100,.85); border-color:#2d7a2d; }
+.kie { font-size:20px; }
+.kil { font-size:8px; color:#3a1e08; font-weight:700; text-align:center; line-height:1.2; }
+ 
+#tray { background:rgba(139,94,60,.55); border:2px solid #5c3010; border-radius:40px; padding:8px 16px; display:flex; align-items:center; justify-content:center; gap:12px; flex-shrink:0; }
+.ti   { display:flex; flex-direction:column; align-items:center; }
+.ts   { width:52px; height:52px; background:rgba(255,255,255,.28); border:2px dashed rgba(255,255,255,.5); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:24px; transition:all .2s; }
+.ts.F { background:rgba(255,255,255,.76); border-style:solid; border-color:#8B4513; }
+.tl   { font-family:'Fredoka One',cursive; font-size:9px; color:rgba(255,255,255,.8); text-align:center; margin-top:2px; }
+#kbtns { display:flex; gap:8px; justify-content:center; flex-shrink:0; padding:2px 0 4px; }
+ 
+/* ── BUTTONS ── */
+.btn { font-family:'Fredoka One',cursive; font-size:14px; padding:10px 18px; border:none; border-radius:28px; cursor:pointer; display:inline-flex; align-items:center; gap:5px; box-shadow:0 4px 0 rgba(0,0,0,.28); min-height:44px; transition:transform .1s,box-shadow .1s; }
+.btn:active { transform:translateY(2px); box-shadow:0 2px 0 rgba(0,0,0,.28); }
+.bk { background:#e8a84a; color:#3a1e08; }
+.bd { background:#9b6b3a; color:#f5e6c8; }
+.bs { background:#4CAF50; color:#fff; }
+.bw { justify-content:center; width:100%; }
+ 
+/* ── OVERLAYS (fixed over everything) ── */
+.OV {
+  position:fixed;
+  inset:0;
+  z-index:500;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+}
+.OV.ON { display:flex; }
+#OV-RES  { background:rgba(0,0,0,.65); }
+#rescard { background:#fffde7; border:3px solid #8B4513; border-radius:20px; padding:20px 22px; text-align:center; width:100%; max-width:300px; }
+.rem  { font-size:44px; margin-bottom:3px; }
+.rtit { font-family:'Fredoka One',cursive; font-size:21px; color:#8B4513; margin-bottom:5px; }
+.rbd  { font-size:12px; color:#5c3010; margin:8px 0; line-height:1.9; white-space:pre-line; text-align:left; }
+.rtot { font-family:'Fredoka One',cursive; font-size:17px; color:#2d7a2d; margin:5px 0; }
+.rtr  { font-size:18px; letter-spacing:2px; margin:4px 0; }
+ 
+#OV-DEC { background:rgba(0,0,0,.62); align-items:flex-end; padding:0; }
+#decpan { background:#fffde7; border:2.5px solid #8B4513; border-radius:20px 20px 0 0; width:100%; max-width:420px; max-height:75vh; padding:12px 12px 20px; overflow-y:auto; }
+.dechdr  { display:flex; justify-content:space-between; align-items:center; margin-bottom:9px; }
+.dectit  { font-family:'Fredoka One',cursive; font-size:16px; color:#8B4513; }
+.decx    { background:none; border:none; font-size:22px; cursor:pointer; color:#8B4513; padding:4px; }
+.dectabs { display:flex; gap:5px; margin-bottom:9px; overflow-x:auto; padding-bottom:3px; }
+.dtab    { font-family:'Fredoka One',cursive; font-size:11px; padding:5px 11px; border:2px solid #8B4513; border-radius:20px; cursor:pointer; background:transparent; color:#8B4513; white-space:nowrap; min-height:32px; transition:all .18s; }
+.dtab.A  { background:#8B4513; color:#fffde7; }
+.decgrid { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+.ditm    { background:rgba(139,94,60,.08); border:2px solid #d4a060; border-radius:10px; padding:7px 5px; text-align:center; cursor:pointer; }
+.ditm.own{ border-color:#2d7a2d; background:rgba(45,122,45,.1); }
+.die { font-size:24px; }
+.din { font-size:9px; font-weight:700; color:#5c3010; margin:3px 0 2px; }
+.dip { font-size:9px; color:#8B4513; }
+.dib { font-family:'Fredoka One',cursive; font-size:10px; padding:4px 10px; background:#e8a84a; border:none; border-radius:20px; cursor:pointer; margin-top:3px; color:#3a1e08; min-height:26px; }
+ 
+#OV-POL { background:rgba(160,210,255,.82); }
+#polcard{ background:#fff; border:3px solid #5ab4d6; border-radius:20px; padding:22px 18px; text-align:center; width:100%; max-width:280px; }
+.poltit { font-family:'Fredoka One',cursive; font-size:20px; color:#2d6e8c; }
+.polem  { font-size:58px; margin:8px 0; }
+.polmsg { font-size:13px; color:#3a5a6a; margin:5px 0; }
+ 
+/* snow */
+#SNOW { position:fixed; inset:0; pointer-events:none; z-index:90; display:none; }
+.sf   { position:absolute; top:-20px; color:#fff; animation:fall linear infinite; opacity:.8; }
+@keyframes fall { to { transform:translateY(110vh) rotate(360deg); opacity:0; } }
+ 
+/* notif */
+#NOTIF { position:fixed; top:72px; left:50%; transform:translateX(-50%); background:rgba(58,30,8,.93); color:#FFD700; font-family:'Fredoka One',cursive; font-size:12px; padding:6px 16px; border-radius:30px; z-index:600; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; max-width:90vw; overflow:hidden; text-overflow:ellipsis; }
+ 
+::-webkit-scrollbar { width:0; height:0; }
+</style>
+</head>
+<body>
+<div id="W">
+ 
+  <!-- ── HUD ── -->
+  <div id="HUD">
+    <div style="display:flex;gap:5px">
+      <div class="hchip"><span style="font-size:13px">👛</span><span class="hval" id="hw">$50</span></div>
+      <div class="hchip"><span style="font-size:13px">🦴</span><span class="hval" id="ht">0</span></div>
+    </div>
+    <div class="hmid">
+      <div class="hrow">
+        <span id="hweather" style="font-size:13px">☀️</span>
+        <span class="htxt" id="htime">10:00 AM</span>
+        <span id="hdn" style="font-size:13px">🌞</span>
+      </div>
+      <div id="cybar"><div id="cyfill"></div></div>
+    </div>
+    <button id="pbtn" onclick="togglePause()">⏸</button>
+  </div>
+ 
+  <!-- ── TITLE SCREEN ── -->
+  <div id="S-TITLE" class="SCR ON">
+    <div class="t-em">☕</div>
+    <h1 class="t-h1">NGHÉ Cozy Café</h1>
+    <p class="t-sub">A warm little café for warm little animals 🍂</p>
+    <button class="startbtn" onclick="startGame()">Open the Café!</button>
+    <div class="t-hint">S = snow · D = toggle day/night</div>
+  </div>
+ 
+  <!-- ── COUNTER SCREEN ── -->
+  <div id="S-COUNTER" class="SCR">
+    <div class="cwall"></div>
+    <div class="cwin"></div>
+    <div class="cfloor"></div>
+    <div class="cdesk"></div>
+    <div class="dc dc-la">🪔</div>
+    <div class="dc dc-lb">🪔</div>
+    <div class="dc dc-p1">🍂</div>
+    <div class="dc dc-p2">🌻</div>
+    <div class="dc dc-co">🛋️</div>
+    <div class="dc dc-ca">🌵</div>
+    <div class="dc dc-sf">🌻</div>
+    <div id="player">🦊</div>
+    <div id="cust"></div>
+    <div id="cname"></div>
+    <div id="bubble">
+      <div class="btit">May I please have:</div>
+      <div id="bcon" class="ords"></div>
+    </div>
+    <div id="wmsg">Waiting for a customer... ☕</div>
+    <div id="tbarw"><div id="tbar"></div></div>
+    <div id="cbtns">
+      <button class="btn bk" id="bkit" onclick="goKitchen()" style="display:none">🍳 Kitchen</button>
+      <button class="btn bd" onclick="openDecor()">🎨 Decor</button>
+      <button class="btn bk" id="bnxt" onclick="spawnCust()" style="display:none">➡️ Next</button>
+    </div>
+  </div>
+ 
+  <!-- ── KITCHEN SCREEN ── -->
+  <div id="S-KITCHEN" class="SCR">
+    <div id="ticket">
+      <span class="tktit">📋 Order:</span>
+      <div class="tkrow">
+        <div class="tki"><span id="tce">☕</span><span id="tcl"></span></div>
+        <span style="color:#8B4513;font-size:11px">+</span>
+        <div class="tki"><span id="tde">💧</span><span id="tdl"></span></div>
+        <span style="color:#8B4513;font-size:11px">+</span>
+        <div class="tki"><span id="tse">❓</span><span id="tsl"></span></div>
+      </div>
+    </div>
+    <div id="staw">
+      <div class="sta">
+        <div class="stat">🫙 Cup</div>
+        <div id="gcup" class="ig"></div>
+        <div class="stas">☕ Drink</div>
+        <div id="gdrk" class="ig"></div>
+      </div>
+      <div class="sta">
+        <div class="stat">🍰 Dessert</div>
+        <div id="gdes" class="ig ig3"></div>
+      </div>
+    </div>
+    <div id="tray">
+      <div class="ti"><div id="tcup" class="ts">🫙</div><div class="tl">Cup</div></div>
+      <div class="ti"><div id="tdrk" class="ts">💧</div><div class="tl">Drink</div></div>
+      <div class="ti"><div id="tdes" class="ts">❓</div><div class="tl">Sweet</div></div>
+    </div>
+    <div id="kbtns">
+      <button class="btn bd" onclick="goCounter()">⬅️ Counter</button>
+      <button class="btn bs" id="bserve" onclick="serveOrder()" style="display:none">✅ Serve!</button>
+    </div>
+  </div>
+ 
+</div><!-- end #W -->
+ 
+<!-- ── OVERLAYS (outside #W, use fixed) ── -->
+<div id="OV-RES" class="OV">
+  <div id="rescard">
+    <div class="rem" id="rem"></div>
+    <div class="rtit" id="rtit"></div>
+    <div class="rbd" id="rbd"></div>
+    <div class="rtot" id="rtot"></div>
+    <div class="rtr" id="rtr"></div>
+    <button class="btn bk bw" style="margin-top:10px" onclick="closeResult()">Next Customer ➡️</button>
+  </div>
+</div>
+ 
+<div id="OV-DEC" class="OV" style="align-items:flex-end;padding:0">
+  <div id="decpan">
+    <div class="dechdr">
+      <span class="dectit">🎨 Decor Catalog</span>
+      <button class="decx" onclick="closeDecor()">✕</button>
+    </div>
+    <div class="dectabs">
+      <button class="dtab A" onclick="decTab('plants',this)">🌿 Plants</button>
+      <button class="dtab"   onclick="decTab('furniture',this)">🛋️ Furn</button>
+      <button class="dtab"   onclick="decTab('lighting',this)">💡 Light</button>
+      <button class="dtab"   onclick="decTab('misc',this)">🖼️ Misc</button>
+    </div>
+    <div id="decgrid" class="decgrid"></div>
+  </div>
+</div>
+ 
+<div id="OV-POL" class="OV">
+  <div id="polcard">
+    <div class="poltit">❄️ A Visitor! ❄️</div>
+    <div class="polem">🐻‍❄️</div>
+    <div class="polmsg">A Polar Bear wanders in from the snow...</div>
+    <div class="polmsg" id="polgift" style="font-size:15px;font-weight:700;color:#2d6e8c"></div>
+    <div class="polmsg">They leave a gift and pad away!</div>
+    <button class="btn bk bw" style="margin-top:12px" onclick="closePolar()">Thank you! 🧊</button>
+  </div>
+</div>
+ 
+<div id="SNOW"></div>
+<div id="NOTIF"></div>
+ 
+<script>
+// ── DATA ──────────────────────────────────────────────────
+const DAY=[
+  {n:'Cat',e:'🐱'},{n:'Sheep',e:'🐑'},{n:'Cow',e:'🐄'},{n:'Dog',e:'🐶'},
+  {n:'Goat',e:'🐐'},{n:'Squirrel',e:'🐿️'},{n:'Buffalo',e:'🦬'},
+  {n:'Bear',e:'🐻',rare:1,bonus:3},{n:'Capybara',e:'🦫',rare:1,sup:1,bonus:5},
+];
+const NIGHT=[
+  {n:'Owl',e:'🦉'},{n:'Bat',e:'🦇'},{n:'Lizard',e:'🦎'},
+  {n:'Witch Cat',e:'🐈‍⬛',rare:1,bonus:4},
+];
+const CUPS=[
+  {id:'mug',l:'Mug',e:'☕'},{id:'glass',l:'Glass',e:'🥛'},
+  {id:'tumbler',l:'Tumbler',e:'🧋'},{id:'teacup',l:'Teacup',e:'🫖'},
+  {id:'mason',l:'Mason',e:'🫙'},
+];
+const DRINKS=[
+  {id:'coffee',l:'Coffee',e:'☕'},{id:'aj',l:'Apple Juice',e:'🍎'},
+  {id:'oj',l:'OJ',e:'🍊'},{id:'water',l:'Water',e:'💧'},
+  {id:'hc',l:'Hot Choc',e:'🍫'},
+];
+const DESS=[
+  {id:'brownie',l:'Brownie',e:'🍫'},{id:'pudding',l:'Pudding',e:'🍮'},
+  {id:'croissant',l:'Croissant',e:'🥐'},{id:'cheese',l:'Cheesecake',e:'🧁'},
+  {id:'pie',l:'Apple Pie',e:'🥧'},{id:'cookie',l:'Cookie',e:'🍪'},
+];
+const WX=['sunny','sunny','sunny','cloudy','rainy','snowy'];
+const DEC={
+  plants:[
+    {id:'ca',n:'Desk Cactus',e:'🌵',p:5,c:'t',own:1},
+    {id:'sf',n:'Sunflower',e:'🌻',p:25,c:'$',own:1},
+    {id:'fn',n:'Lush Fern',e:'🌿',p:10,c:'t',own:0},
+    {id:'mu',n:'Mushroom',e:'🍄',p:15,c:'t',own:0},
+  ],
+  furniture:[
+    {id:'co',n:'Cozy Couch',e:'🛋️',p:30,c:'$',own:1},
+    {id:'bb',n:'Bean Bag',e:'🪑',p:20,c:'$',own:0},
+    {id:'ru',n:'Autumn Rug',e:'🪡',p:25,c:'$',own:0},
+    {id:'tb',n:'Round Table',e:'🪵',p:20,c:'$',own:0},
+  ],
+  lighting:[
+    {id:'lm',n:'Amber Lamp',e:'🪔',p:20,c:'$',own:1},
+    {id:'fl',n:'Fairy Lights',e:'✨',p:15,c:'$',own:0},
+    {id:'ln',n:'Lantern',e:'🏮',p:12,c:'$',own:0},
+  ],
+  misc:[
+    {id:'p1',n:'Autumn Art',e:'🍂',p:20,c:'$',own:1},
+    {id:'p2',n:'Sunflower Art',e:'🌻',p:20,c:'$',own:1},
+    {id:'wc',n:'Witch Cat',e:'🐈‍⬛',p:20,c:'t',own:0},
+    {id:'pk',n:'Pumpkin',e:'🎃',p:30,c:'$',own:0},
+  ],
+};
+ 
+// ── STATE ──────────────────────────────────────────────────
+const G={wallet:50,treats:0,cyc:0,day:1,wx:'sunny',paused:0,cust:null,order:null,t0:0,sCup:null,sDrk:null,sDes:null,run:0,tid:null};
+ 
+// ── HELPERS ──────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+ 
+function notify(m){
+  let e=$('NOTIF');
+  e.textContent=m; e.style.opacity=1;
+  clearTimeout(e._t); e._t=setTimeout(()=>e.style.opacity=0,2600);
+}
+ 
+// Show one screen, hide others
+function showScr(id){
+  ['S-TITLE','S-COUNTER','S-KITCHEN'].forEach(s=>{
+    let el=$(s);
+    if(el) el.classList.toggle('ON', s===id);
+  });
+}
+ 
+function showOv(id){ $(id).classList.add('ON'); }
+function hideOv(id){ $(id).classList.remove('ON'); }
+ 
+function hudUpdate(){
+  $('hw').textContent='$'+G.wallet;
+  $('ht').textContent=G.treats;
+}
+function wxUI(){
+  const m={sunny:'☀️',cloudy:'⛅',rainy:'🌧️',snowy:'❄️'};
+  $('hweather').textContent=m[G.wx]||'☀️';
+  $('hdn').textContent=G.day?'🌞':'🌙';
+}
+ 
+// ── GAME START ────────────────────────────────────────────
+function startGame(){
+  G.run=1;
+  showScr('S-COUNTER');
+  startCycle();
+  setTimeout(spawnCust,1500);
+}
+ 
+// ── CYCLE TIMER ───────────────────────────────────────────
+function startCycle(){
+  let el=0;
+  setInterval(()=>{
+    if(G.paused||!G.run) return;
+    el++;
+    G.cyc=(el%600)/600;
+    $('cyfill').style.width=(G.cyc*100)+'%';
+    let bh=G.day?9:21, mn=Math.floor(G.cyc*60);
+    let h=bh+Math.floor(mn/60), m=mn%60, ap=h>=12?'PM':'AM';
+    if(h>12) h-=12;
+    $('htime').textContent=h+':'+String(m).padStart(2,'0')+' '+ap;
+    if(el%600===0) wxChange();
+  },1000);
+}
+function wxChange(){
+  G.day=G.day?0:1;
+  G.wx=WX[Math.floor(Math.random()*WX.length)];
+  wxUI();
+  if(G.wx==='snowy'){ startSnow(); setTimeout(polarVisit,3000); }
+  else stopSnow();
+  notify(G.day?'🌞 Day shift!':'🌙 Night shift!');
+}
+ 
+// ── CUSTOMER SPAWN ────────────────────────────────────────
+function pickCust(){
+  let pool=G.day?DAY:NIGHT, w=[];
+  pool.forEach(c=>{
+    if(c.sup) w.push(c);
+    else if(c.rare) for(let i=0;i<3;i++) w.push(c);
+    else for(let i=0;i<8;i++) w.push(c);
+  });
+  return w[Math.floor(Math.random()*w.length)];
+}
+function makeOrder(){
+  return {
+    cup:CUPS[Math.floor(Math.random()*CUPS.length)],
+    drk:DRINKS[Math.floor(Math.random()*DRINKS.length)],
+    des:DESS[Math.floor(Math.random()*DESS.length)],
+    base:5
+  };
+}
+function spawnCust(){
+  if(!G.run) return;
+  $('bnxt').style.display='none';
+  G.cust=pickCust(); G.order=makeOrder(); G.t0=Date.now();
+ 
+  let c=$('cust');
+  c.textContent=G.cust.e; c.style.display='block';
+  c.classList.remove('IN'); void c.offsetWidth; c.classList.add('IN');
+ 
+  $('cname').textContent=G.cust.n; $('cname').style.display='block';
+  $('wmsg').style.display='none';
+ 
+  let o=G.order;
+  $('bcon').innerHTML=
+    `<div class="ordi"><span>${o.cup.e}</span><span>${o.cup.l}</span></div>
+     <div class="ordp">+</div>
+     <div class="ordi"><span>${o.drk.e}</span><span>${o.drk.l}</span></div>
+     <div class="ordp">+</div>
+     <div class="ordi"><span>${o.des.e}</span><span>${o.des.l}</span></div>`;
+  $('bubble').style.display='block';
+  $('bkit').style.display='inline-flex';
+ 
+  // timer bar
+  let tw=$('tbarw'), tb=$('tbar');
+  tw.style.display='block'; tb.style.width='100%'; tb.style.background='#4CAF50';
+  let t0=Date.now(); clearInterval(G.tid);
+  G.tid=setInterval(()=>{
+    if(G.paused) return;
+    let p=Math.max(0,100-((Date.now()-t0)/60000)*100);
+    tb.style.width=p+'%';
+    tb.style.background=p<33?'#f44336':p<66?'#FF9800':'#4CAF50';
+    if(p<=0) clearInterval(G.tid);
+  },300);
+ 
+  if(G.cust.sup) notify('✨ WOW! A '+G.cust.n+'! Super rare!');
+  else if(G.cust.rare) notify('⭐ Lucky! A '+G.cust.n+' is here!');
+}
+ 
+// ── KITCHEN ──────────────────────────────────────────────
+function goKitchen(){
+  if(!G.order) return;
+  showScr('S-KITCHEN');
+  G.sCup=null; G.sDrk=null; G.sDes=null;
+  let o=G.order;
+  $('tce').textContent=o.cup.e; $('tcl').textContent=o.cup.l;
+  $('tde').textContent=o.drk.e; $('tdl').textContent=o.drk.l;
+  $('tse').textContent=o.des.e; $('tsl').textContent=o.des.l;
+  buildG('gcup',CUPS,'cup');
+  buildG('gdrk',DRINKS,'drk');
+  buildG('gdes',DESS,'des');
+  ['tcup','tdrk','tdes'].forEach(id=>$(id).classList.remove('F'));
+  $('tcup').textContent='🫙';
+  $('tdrk').textContent='💧';
+  $('tdes').textContent='❓';
+  $('bserve').style.display='none';
+}
+function buildG(gid,items,type){
+  let el=$(gid); el.innerHTML='';
+  items.forEach(item=>{
+    let d=document.createElement('div'); d.className='ki';
+    d.innerHTML=`<div class="kie">${item.e}</div><div class="kil">${item.l}</div>`;
+    d.addEventListener('click',()=>pick(type,item,d));
+    el.appendChild(d);
+  });
+}
+function pick(type,item,el){
+  let gid=type==='cup'?'gcup':type==='drk'?'gdrk':'gdes';
+  document.querySelectorAll('#'+gid+' .ki').forEach(e=>e.classList.remove('sel'));
+  el.classList.add('sel');
+  let tid=type==='cup'?'tcup':type==='drk'?'tdrk':'tdes';
+  let t=$(tid); t.textContent=item.e; t.classList.add('F');
+  if(type==='cup') G.sCup=item;
+  if(type==='drk') G.sDrk=item;
+  if(type==='des') G.sDes=item;
+  if(G.sCup&&G.sDrk&&G.sDes) $('bserve').style.display='inline-flex';
+}
+function goCounter(){ showScr('S-COUNTER'); }
+ 
+// ── SERVE ─────────────────────────────────────────────────
+function serveOrder(){
+  clearInterval(G.tid);
+  let o=G.order, c=G.cust; if(!o||!c) return;
+  let ded=0, wrong=[];
+  if(G.sCup.id!==o.cup.id){ded++;wrong.push('cup');}
+  if(G.sDrk.id!==o.drk.id){ded++;wrong.push('drink');}
+  if(G.sDes.id!==o.des.id){ded++;wrong.push('dessert');}
+  let elapsed=(Date.now()-G.t0)/1000, tip=0;
+  if(!ded){
+    if(elapsed<15)tip=5; else if(elapsed<30)tip=4;
+    else if(elapsed<45)tip=3; else if(elapsed<60)tip=2; else tip=1;
+  }
+  let bonus=(c.rare&&!ded)?(c.bonus||0):0;
+  let earned=Math.max(0,o.base-ded+tip+bonus);
+  G.wallet+=earned; G.treats+=tip; hudUpdate();
+  $('rem').textContent=c.e;
+  $('rtit').textContent=!ded?(tip>=4?'⭐ Perfect!':'✅ Complete!'):'⚠️ Oops!';
+  let bd='Base: $'+o.base;
+  if(ded) bd+='\n❌ Wrong '+wrong.join(', ')+': -$'+ded;
+  if(tip) bd+='\n💰 Tip: +$'+tip;
+  if(bonus) bd+='\n⭐ '+c.n+' bonus: +$'+bonus;
+  bd+='\n💵 Earned: $'+earned;
+  $('rbd').textContent=bd;
+  $('rtot').textContent='Wallet: $'+G.wallet+' | Treats: '+G.treats+' 🦴';
+  $('rtr').textContent=tip?'🦴'.repeat(Math.min(tip,10)):'No treats';
+  showScr('S-COUNTER');
+  showOv('OV-RES');
+}
+function closeResult(){
+  hideOv('OV-RES');
+  $('cust').style.display='none'; $('cname').style.display='none';
+  $('bubble').style.display='none'; $('bkit').style.display='none';
+  $('tbarw').style.display='none'; $('wmsg').style.display='block';
+  G.cust=null; G.order=null;
+  setTimeout(spawnCust,2200);
+}
+ 
+// ── DECOR ─────────────────────────────────────────────────
+function openDecor(){ showOv('OV-DEC'); decTab('plants',document.querySelector('.dtab')); }
+function closeDecor(){ hideOv('OV-DEC'); }
+function decTab(tab,btn){
+  document.querySelectorAll('.dtab').forEach(b=>b.classList.remove('A'));
+  if(btn) btn.classList.add('A');
+  let items=DEC[tab]||[], g=$('decgrid'); g.innerHTML='';
+  items.forEach(it=>{
+    let d=document.createElement('div');
+    d.className='ditm'+(it.own?' own':'');
+    let pl=it.own?'✅ Owned':(it.c==='t'?it.p+' 🦴':'$'+it.p);
+    d.innerHTML=`<div class="die">${it.e}</div><div class="din">${it.n}</div><div class="dip">${pl}</div>`+
+      (!it.own?`<button class="dib" onclick="buyDec('${tab}','${it.id}')">Buy</button>`:'');
+    g.appendChild(d);
+  });
+}
+function buyDec(tab,id){
+  let it=DEC[tab].find(x=>x.id===id); if(!it||it.own) return;
+  if(it.c==='$'){if(G.wallet<it.p){notify('Not enough money! 💸');return;} G.wallet-=it.p;}
+  else{if(G.treats<it.p){notify('Not enough treats! 🦴');return;} G.treats-=it.p;}
+  it.own=1; hudUpdate();
+  decTab(tab,document.querySelector('.dtab.A'));
+  notify(it.e+' '+it.n+' purchased!');
+}
+ 
+// ── WEATHER ───────────────────────────────────────────────
+function startSnow(){
+  let ov=$('SNOW'); ov.style.display='block'; ov.innerHTML='';
+  let w=window.innerWidth;
+  for(let i=0;i<22;i++){
+    let f=document.createElement('div'); f.className='sf';
+    f.textContent=['❄','❅','❆'][Math.floor(Math.random()*3)];
+    f.style.left=Math.random()*w+'px';
+    f.style.animationDuration=(3+Math.random()*5)+'s';
+    f.style.animationDelay=(Math.random()*5)+'s';
+    f.style.fontSize=(8+Math.random()*10)+'px';
+    ov.appendChild(f);
+  }
+}
+function stopSnow(){ $('SNOW').style.display='none'; $('SNOW').innerHTML=''; }
+function polarVisit(){
+  $('polgift').textContent='🎁 '+(['🍦 Vanilla Ice Cream','🍫 Choco Ice Cream'][Math.floor(Math.random()*2)]);
+  showOv('OV-POL');
+}
+function closePolar(){ hideOv('OV-POL'); notify('🧊 You got an ice cream gift!'); }
+ 
+// ── PAUSE ─────────────────────────────────────────────────
+function togglePause(){
+  G.paused=G.paused?0:1;
+  $('pbtn').textContent=G.paused?'▶':'⏸';
+  notify(G.paused?'⏸ Paused':'▶ Resumed!');
+}
+ 
+// ── KEYBOARD SHORTCUTS ────────────────────────────────────
+document.addEventListener('keydown',e=>{
+  if(e.key.toLowerCase()==='s'){ G.wx='snowy'; wxUI(); startSnow(); polarVisit(); notify('❄️ Snow event!'); }
+  if(e.key.toLowerCase()==='d'){ G.day=G.day?0:1; wxUI(); notify(G.day?'🌞 Day!':'🌙 Night!'); }
+});
+ 
+// ── INIT ──────────────────────────────────────────────────
+hudUpdate();
+wxUI();
+</script>
+</body>
+</html>
